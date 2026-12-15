@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1120">
+<title>ALLSPORTS AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  /* Düzen: üstte tarih şeridi ve filtreler, ortada maç listesi, altta sabit gezinme */
+  --bg:#0a1120; --surface:#111b30; --surface2:#17233d; --line:#22314f;
+  --fg:#e8eefb; --muted:#8c9bb8; --accent:#4cc9f0; --live:#ff4d6d; --ok:#3ddc97; --warn:#ffb347;
+  --font-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:8px}
+.brand{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:.02em}
+.brand b{color:var(--accent)}
+.upd{font-size:12px;color:var(--muted);text-align:right}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;min-width:58px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:center;cursor:pointer}
+.day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.day span{font-family:var(--font-display);font-weight:700;font-size:16px}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#04121c}
+.day[aria-pressed="true"] small{color:#06303f}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--muted);font-weight:500}
+.chip[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:var(--surface2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.tools input[type=search]{flex:1 1 100%}
+.tools input,.tools select{flex:1 1 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.tools input[type=date]{flex:0 0 auto;width:150px}
+.tools select{flex:1 1 140px}
+main{padding-top:14px}
+.sec{margin:6px 0 18px}
+.sec h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--font-display);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sec h2 .n{font-size:12px;background:var(--surface2);border-radius:999px;padding:1px 8px;color:var(--fg)}
+.sec h2.live{color:var(--live)}
+.lg{font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+.card{display:grid;grid-template-columns:1fr auto;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card:active{background:var(--surface2)}
+.teams{min-width:0;display:grid;gap:7px}
+.team{display:flex;align-items:center;gap:9px;min-width:0}
+.team img,.team .ph{width:22px;height:22px;object-fit:contain;flex:0 0 22px;border-radius:4px}
+.team .ph{background:var(--surface2)}
+.team .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team.w .nm{font-weight:600}
+.star{flex:0 0 auto;border:0;background:transparent;color:var(--line);font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
+.star[aria-pressed="true"]{color:var(--warn)}
+.right{display:grid;gap:7px;text-align:right;align-content:center;min-width:62px}
+.sc{font-family:var(--font-display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.when{font-family:var(--font-display);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;grid-row:1 / span 2;align-self:center}
+.pill{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--muted);justify-self:end}
+.pill.live{background:var(--live);color:#fff}
+.pill.warn{background:#3a2c14;color:var(--warn)}
+.empty{padding:32px 12px;text-align:center;color:var(--muted);line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .wrap{display:flex}
+nav button{flex:1;border:0;background:transparent;padding:14px 4px;color:var(--muted);font-weight:600;cursor:pointer}
+nav button[aria-current="page"]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+nav .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--live);margin-left:6px;vertical-align:middle}
+.sheet-bg{position:fixed;inset:0;background:rgba(3,8,18,.7);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg[hidden]{display:none}
+.sheet{width:100%;max-width:720px;max-height:85%;overflow:auto;background:var(--surface);border-radius:18px 18px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 2px;font-family:var(--font-display);font-size:17px}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.big{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:8px 0 14px;text-align:center}
+.big .t{display:grid;gap:6px;justify-items:center;min-width:0}
+.big img{width:44px;height:44px;object-fit:contain}
+.big .nm{font-weight:600;overflow-wrap:anywhere}
+.big .sc{font-size:28px}
+.kv{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.kv td{padding:7px 0;border-top:1px solid var(--line)}
+.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.close{margin-top:12px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-weight:600}
+.err{background:#3a1420;border:1px solid #6b2236;border-radius:10px;padding:12px;margin:12px 0;line-height:1.5}
+.foot{font-size:12px;color:var(--muted);line-height:1.5;padding:4px 0 18px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">ALL<b>SPORTS</b> AI</div>
+      <div class="upd" id="upd">Yükleniyor…</div>
+    </div>
+    <div id="filters">
+      <div class="days" id="days"></div>
+      <div class="chips" id="chips"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Takım, lig ara" autocomplete="off">
+        <select id="lg" aria-label="Lig"></select>
+        <input id="dt" type="date" aria-label="Tarih seç">
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<nav><div class="wrap">
+  <button data-tab="matches" aria-current="page">Maçlar</button>
+  <button data-tab="live">Canlı<span class="dot" id="livedot" hidden></span></button>
+  <button data-tab="favs">Favoriler</button>
+</div></nav>
+<div class="sheet-bg" id="bg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+"use strict";
+const TZ = "Europe/Istanbul";
+const fDate = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ });
+const fTime = new Intl.DateTimeFormat("tr-TR", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false });
+const fLong = new Intl.DateTimeFormat("tr-TR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false });
+const fWd = new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", weekday: "short" });
+const fDay = new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", day: "numeric" });
+const dayKey = (d) => fDate.format(d);
+const addDays = (key, n) => { const d = new Date(key + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+const SPORTS = {
+  "futbol": "Futbol", "basketbol": "Basketbol", "voleybol": "Voleybol", "tenis": "Tenis",
+  "buz-hokeyi": "Buz hokeyi", "amerikan-futbolu": "Amerikan futbolu", "beyzbol": "Beyzbol", "mma": "MMA"
+};
+const MAIN = ["futbol", "basketbol", "voleybol", "tenis"];
+const STATUS_LABEL = { live: "Canlı", upcoming: "Yaklaşan", finished: "Tamamlanan", postponed: "Ertelenen", canceled: "İptal edilen" };
+
+const S = { data: null, tab: "matches", date: dayKey(new Date()), sport: "all", league: "all", q: "", favs: new Set(), error: null };
+
+try { S.favs = new Set(JSON.parse(localStorage.getItem("as_favs") || "[]")); } catch (e) { /* depolama kapalı olabilir */ }
+const saveFavs = () => { try { localStorage.setItem("as_favs", JSON.stringify([...S.favs])); } catch (e) {} };
+
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "text") el.textContent = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+const favKey = (m, side) => m.sport + "|" + m[side].name;
+const norm = (s) => (s || "").toLocaleLowerCase("tr-TR");
+
+async function load() {
+  try {
+    const r = await fetch("data/matches.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    S.data = await r.json();
+    S.data.matches.forEach((m) => { m.day = dayKey(new Date(m.start)); m.ts = new Date(m.start).getTime(); });
+    S.error = null;
+  } catch (e) {
+    if (!S.data) S.error = "Maç verisi yüklenemedi. Biraz sonra tekrar dene. (" + e.message + ")";
+  }
+  render();
+}
+
+function visible(m) {
+  if (S.sport !== "all") {
+    if (S.sport === "diger") { if (MAIN.includes(m.sport)) return false; }
+    else if (m.sport !== S.sport) return false;
+  }
+  if (S.league !== "all" && m.leagueGroup !== S.league) return false;
+  if (S.q) {
+    const q = norm(S.q);
+    if (!(norm(m.home.name).includes(q) || norm(m.away.name).includes(q) || norm(m.league).includes(q) || norm(m.leagueGroup).includes(q))) return false;
+  }
+  return true;
+}
+
+function renderDays() {
+  const today = dayKey(new Date());
+  const box = $("days"); box.replaceChildren();
+  for (let i = -1; i <= 7; i++) {
+    const k = addDays(today, i);
+    const d = new Date(k + "T12:00:00Z");
+    const label = i === 0 ? "Bugün" : i === 1 ? "Yarın" : i === -1 ? "Dün" : fWd.format(d);
+    box.append(h("button", { class: "day", "aria-pressed": String(S.date === k), onclick: () => { S.date = k; S.tab = "matches"; render(); } },
+      h("small", { text: label }), h("span", { text: fDay.format(d) })));
+  }
+  const dt = $("dt");
+  if (S.data) { dt.min = addDays(S.data.range[0].replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3"), 0); dt.max = S.data.range[1].replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3"); }
+  dt.value = S.date;
+}
+
+function renderChips() {
+  const box = $("chips"); box.replaceChildren();
+  const items = [["all", "Tüm sporlar"], ["futbol", "Futbol"], ["basketbol", "Basketbol"], ["voleybol", "Voleybol"], ["tenis", "Tenis"], ["diger", "Diğer"]];
+  for (const [k, t] of items) box.append(h("button", { class: "chip", "aria-pressed": String(S.sport === k), onclick: () => { S.sport = k; S.league = "all"; render(); } }, t));
+}
+
+function renderLeagues(pool) {
+  const sel = $("lg");
+  const names = [...new Set(pool.map((m) => m.leagueGroup))].sort((a, b) => a.localeCompare(b, "tr"));
+  if (S.league !== "all" && !names.includes(S.league)) S.league = "all";
+  sel.replaceChildren(h("option", { value: "all", text: "Tüm ligler" }), ...names.map((n) => h("option", { value: n, text: n })));
+  sel.value = S.league;
+}
+
+function teamRow(m, side) {
+  const t = m[side];
+  const win = m.status === "finished" && t.winner;
+  const key = favKey(m, side);
+  return h("div", { class: "team" + (win ? " w" : "") },
+    t.logo ? h("img", { src: t.logo, alt: "", loading: "lazy", onerror: (e) => { e.target.replaceWith(h("span", { class: "ph" })); } }) : h("span", { class: "ph" }),
+    h("span", { class: "nm", text: t.name }),
+    h("button", { class: "star", "aria-label": "Favori", "aria-pressed": String(S.favs.has(key)), onclick: (e) => {
+      e.stopPropagation();
+      S.favs.has(key) ? S.favs.delete(key) : S.favs.add(key);
+      saveFavs(); render();
+    } }, "★"));
+}
+
+function card(m) {
+  const showScore = m.status === "live" || m.status === "finished";
+  const pill = m.status === "live" ? h("span", { class: "pill live", text: m.statusText || "CANLI" })
+    : m.status === "postponed" || m.status === "canceled" ? h("span", { class: "pill warn", text: STATUS_LABEL[m.status] })
+    : m.status === "finished" ? h("span", { class: "pill", text: "MS" }) : null;
+  const right = h("div", { class: "right" },
+    ...(showScore
+      ? [h("div", { class: "sc", text: m.home.score ?? "-" }), h("div", { class: "sc", text: m.away.score ?? "-" })]
+      : [h("div", { class: "when", text: fTime.format(new Date(m.start)) })]),
+    pill);
+  return h("button", { class: "card", onclick: () => openSheet(m) },
+    h("div", { class: "teams" }, teamRow(m, "home"), teamRow(m, "away")), right);
+}
+
+function section(title, list, cls) {
+  if (!list.length) return null;
+  const sec = h("section", { class: "sec" }, h("h2", { class: cls || "" }, title, h("span", { class: "n", text: String(list.length) })));
+  let last = null;
+  list.sort((a, b) => a.league.localeCompare(b.league, "tr") || a.ts - b.ts);
+  for (const m of list) {
+    if (m.league !== last) { sec.append(h("div", { class: "lg", text: m.league + (SPORTS[m.sport] && m.sport !== "futbol" ? " · " + SPORTS[m.sport] : "") })); last = m.league; }
+    sec.append(card(m));
+  }
+  return sec;
+}
+
+function render() {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false"));
+  $("filters").hidden = S.tab === "favs";
+  const main = $("main"); main.replaceChildren();
+  if (S.error) { main.append(h("div", { class: "err", text: S.error })); $("upd").textContent = "Veri yok"; renderDays(); renderChips(); return; }
+  if (!S.data) return;
+  const all = S.data.matches;
+  const liveCount = all.filter((m) => m.status === "live").length;
+  $("livedot").hidden = liveCount === 0;
+  const gen = new Date(S.data.generated_at);
+  $("upd").textContent = "Güncelleme " + fTime.format(gen) + " (TSİ)";
+  renderDays(); renderChips();
+
+  if (S.tab === "matches") {
+    const base = all.filter((m) => m.day === S.date && (S.sport === "all" || (S.sport === "diger" ? !MAIN.includes(m.sport) : m.sport === S.sport)));
+    renderLeagues(base);
+    const list = all.filter((m) => m.day === S.date && visible(m));
+    if (!list.length) main.append(h("div", { class: "empty", text: "Bu tarih ve filtre için maç bulunamadı." }));
+    for (const s of [
+      section("Canlı", list.filter((m) => m.status === "live"), "live"),
+      section("Yaklaşan", list.filter((m) => m.status === "upcoming")),
+      section("Tamamlanan", list.filter((m) => m.status === "finished")),
+      section("Ertelenen", list.filter((m) => m.status === "postponed")),
+      section("İptal edilen", list.filter((m) => m.status === "canceled")),
+    ]) if (s) main.append(s);
+  } else if (S.tab === "live") {
+    const base = all.filter((m) => m.status === "live");
+    renderLeagues(base);
+    const list = base.filter(visible);
+    if (!list.length) main.append(h("div", { class: "empty", text: "Şu anda canlı maç yok. Canlı skorlar yaklaşık 10 dakikada bir güncellenir." }));
+    const s = section("Canlı", list, "live"); if (s) main.append(s);
+  } else {
+    const list = all.filter((m) => S.favs.has(favKey(m, "home")) || S.favs.has(favKey(m, "away")));
+    if (!S.favs.size) main.append(h("div", { class: "empty", text: "Henüz favori takım yok. Maç kartlarındaki yıldıza dokunarak takım ekle." }));
+    else if (!list.length) main.append(h("div", { class: "empty", text: "Favori takımlarının önümüzdeki günlerde maçı görünmüyor." }));
+    const up = list.filter((m) => m.status !== "finished" && m.status !== "canceled").sort((a, b) => a.ts - b.ts);
+    const done = list.filter((m) => m.status === "finished").sort((a, b) => b.ts - a.ts);
+    for (const [title, arr] of [["Canlı ve yaklaşan", up], ["Tamamlanan", done]]) {
+      if (!arr.length) continue;
+      const sec = h("section", { class: "sec" }, h("h2", {}, title, h("span", { class: "n", text: String(arr.length) })));
+      let last = "";
+      for (const m of arr) {
+        const dk = m.day === dayKey(new Date()) ? "Bugün" : new Intl.DateTimeFormat("tr-TR", { timeZone: TZ, day: "numeric", month: "long", weekday: "long" }).format(new Date(m.start));
+        if (dk !== last) { sec.append(h("div", { class: "lg", text: dk })); last = dk; }
+        sec.append(card(m));
+      }
+      main.append(sec);
+    }
+  }
+  const failed = (S.data.leagues || []).filter((l) => !l.ok && l.error !== "lig bulunamadı" && l.error !== "lig bulunamadi");
+  main.append(h("div", { class: "foot", text: "Kaynak: ESPN açık veri uçları. Saatler Türkiye saatidir (Europe/Istanbul)." + (failed.length ? " Bu güncellemede alınamayan lig sayısı: " + failed.length + "." : "") }));
+}
+
+function openSheet(m) {
+  const sh = $("sheet"); sh.replaceChildren();
+  const showScore = m.status === "live" || m.status === "finished";
+  const col = (t) => h("div", { class: "t" }, t.logo ? h("img", { src: t.logo, alt: "", onerror: (e) => e.target.remove() }) : null, h("div", { class: "nm", text: t.name }), t.record ? h("div", { class: "sub", text: "Sezon: " + t.record }) : null);
+  const rows = [["Durum", STATUS_LABEL[m.status] + (m.statusText && m.status === "live" ? " · " + m.statusText : "")], ["Başlangıç (TSİ)", fLong.format(new Date(m.start))]];
+  if (m.venue) rows.push(["Saha", m.venue]);
+  const hasLines = (m.home.lines && m.home.lines.length) || (m.away.lines && m.away.lines.length);
+  sh.append(h("h3", { text: m.league }), h("div", { class: "sub", text: SPORTS[m.sport] || m.sport }),
+    h("div", { class: "big" }, col(m.home), h("div", { class: "sc", text: showScore ? (m.home.score ?? "-") + " - " + (m.away.score ?? "-") : "vs" }), col(m.away)),
+    h("table", { class: "kv" }, h("tbody", {}, ...rows.map(([a, b]) => h("tr", {}, h("td", { text: a }), h("td", { text: b }))),
+      hasLines ? h("tr", {}, h("td", { text: "Periyot / set skorları" }), h("td", { text: (m.home.lines || []).join(" ") + "  |  " + (m.away.lines || []).join(" ") })) : null)),
+    h("div", { class: "note", text: "Takım formu, ikili rekabet ve olasılık analizi sonraki aşamalarda eklenecek. Bu ekranda yalnızca kaynaktan gelen gerçek veri gösterilir." }),
+    h("button", { class: "close", onclick: closeSheet, text: "Kapat" }));
+  $("bg").hidden = false;
+}
+function closeSheet() { $("bg").hidden = true; }
+$("bg").addEventListener("click", (e) => { if (e.target === $("bg")) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+$("q").addEventListener("input", (e) => { S.q = e.target.value.trim(); render(); });
+$("lg").addEventListener("change", (e) => { S.league = e.target.value; render(); });
+$("dt").addEventListener("change", (e) => { if (e.target.value) { S.date = e.target.value; S.tab = "matches"; render(); } });
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => { S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
+
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
